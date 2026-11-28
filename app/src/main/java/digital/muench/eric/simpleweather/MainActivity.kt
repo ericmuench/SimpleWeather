@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
 
                     MapScreen(
                         uiState = uiState,
+                        onEvent = viewModel::onEvent,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }

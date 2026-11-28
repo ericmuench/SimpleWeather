@@ -3,8 +3,14 @@ package digital.muench.eric.simpleweather.presentation.features.map.state
 import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocation
 
 sealed interface GeoLocationUiState {
-    data object None : GeoLocationUiState
+    val isPositionSyncRequired: Boolean
 
-    @JvmInline
-    value class Data(val location: GeoLocation) : GeoLocationUiState
+    data object None : GeoLocationUiState {
+        override val isPositionSyncRequired = false
+    }
+
+    data class Data(
+        val location: GeoLocation,
+        override val isPositionSyncRequired: Boolean,
+    ) : GeoLocationUiState
 }
