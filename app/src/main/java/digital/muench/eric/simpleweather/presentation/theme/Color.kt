@@ -1,4 +1,4 @@
-package digital.muench.eric.simpleweather.ui.theme
+package digital.muench.eric.simpleweather.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 

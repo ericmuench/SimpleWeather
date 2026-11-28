@@ -9,9 +9,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import digital.muench.eric.simpleweather.ui.screen.map.MapScreen
-import digital.muench.eric.simpleweather.ui.theme.SimpleWeatherTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import digital.muench.eric.simpleweather.presentation.features.map.MapScreen
+import digital.muench.eric.simpleweather.presentation.features.map.MapViewModel
+import digital.muench.eric.simpleweather.presentation.theme.SimpleWeatherTheme
+import org.koin.compose.viewmodel.koinViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,7 +32,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     contentWindowInsets = WindowInsets()
                 ) { innerPadding ->
+                    val viewModel = koinViewModel<MapViewModel>()
+                    val uiState by viewModel.state.collectAsStateWithLifecycle()
+
                     MapScreen(
+                        uiState = uiState,
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
