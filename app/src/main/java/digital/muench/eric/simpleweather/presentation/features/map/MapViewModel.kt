@@ -1,5 +1,6 @@
 package digital.muench.eric.simpleweather.presentation.features.map
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import digital.muench.eric.simpleweather.domain.common.entities.AppResult
 import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationError
@@ -22,11 +23,13 @@ class MapViewModel(
 ) : ViewModel() {
 
     private val isPositionSyncRequired = MutableStateFlow(true)
+    private val showPermissionRationale = MutableStateFlow(false)
 
     val state: StateFlow<MapUiState> = combine(
         getGeoLocation(),
         isPositionSyncRequired,
-    ) { result, isPositionSyncRequired ->
+        showPermissionRationale,
+    ) { result, isPositionSyncRequired, showPermissionRationale ->
         MapUiState(
             geoLocationUiState = when (result) {
                 is AppResult.Loading -> GeoLocationUiState.None
@@ -39,11 +42,13 @@ class MapViewModel(
                     location = result.data,
                     isPositionSyncRequired = isPositionSyncRequired,
                 )
-            }
+            },
+            showPermissionRationale = showPermissionRationale,
         )
     }.stateIn(
         initialValue = MapUiState(
             geoLocationUiState = GeoLocationUiState.None,
+            showPermissionRationale = false,
         )
     )
 
@@ -51,6 +56,7 @@ class MapViewModel(
         when (event) {
             is MapUiEvent.OnGeoLocationSyncFinished -> isPositionSyncRequired.update { false }
             is MapUiEvent.OnGeoPermissionRequestCompleted -> completeGeoPermission()
+            is MapUiEvent.OnShowPermissionRationaleChange -> showPermissionRationale.update { event.showRationale }
         }
     }
 }

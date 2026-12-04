@@ -1,6 +1,5 @@
 package digital.muench.eric.simpleweather
 
-import android.Manifest
 import android.app.Activity
 import android.os.Build
 import android.os.Bundle
@@ -20,9 +19,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.retain.retain
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
@@ -60,7 +56,6 @@ class MainActivity : ComponentActivity() {
                     ) {
                         viewModel.onEvent(MapUiEvent.OnGeoPermissionRequestCompleted)
                     }
-                    var showPermissionRationale by retain { mutableStateOf(false) }
 
                     LaunchedEffect(uiState.geoLocationUiState) {
                         when (val locationState = uiState.geoLocationUiState) {
@@ -68,7 +63,7 @@ class MainActivity : ComponentActivity() {
                             is GeoLocationUiState.None -> Unit
                             is GeoLocationUiState.PermissionsRequired -> when {
                                 activity?.shouldShowRationale(locationState.denial.allPermissions) == true -> {
-                                    showPermissionRationale = true
+                                    viewModel.onEvent(MapUiEvent.OnShowPermissionRationaleChange(true))
                                 }
 
                                 !locationState.denial.hasAskedBefore -> permissionLauncher.launch(
@@ -78,22 +73,22 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    if(showPermissionRationale) {
+                    if (uiState.showPermissionRationale) {
                         AlertDialog(
-                            onDismissRequest = { showPermissionRationale = false },
+                            onDismissRequest = {
+                                viewModel.onEvent(MapUiEvent.OnShowPermissionRationaleChange(false))
+                            },
                             confirmButton = {
                                 Button(
                                     onClick = {
                                         when (val locationState = uiState.geoLocationUiState) {
                                             is GeoLocationUiState.Data -> Unit
                                             is GeoLocationUiState.None -> Unit
-                                            is GeoLocationUiState.PermissionsRequired -> when {
-                                                locationState.denial.hasAskedBefore -> {
-                                                    permissionLauncher.launch(
-                                                        locationState.denial.allPermissions.toTypedArray(),
-                                                    )
-                                                    showPermissionRationale = false
-                                                }
+                                            is GeoLocationUiState.PermissionsRequired -> {
+                                                permissionLauncher.launch(
+                                                    locationState.denial.allPermissions.toTypedArray(),
+                                                )
+                                                viewModel.onEvent(MapUiEvent.OnShowPermissionRationaleChange(false))
                                             }
                                         }
                                     }
@@ -105,10 +100,7 @@ class MainActivity : ComponentActivity() {
                             },
                             dismissButton = {
                                 Button(
-                                    onClick = {
-                                        viewModel.onEvent(MapUiEvent.OnGeoPermissionRequestCompleted)
-                                        showPermissionRationale = false
-                                    }
+                                    onClick = { viewModel.onEvent(MapUiEvent.OnShowPermissionRationaleChange(false)) }
                                 ) {
                                     Text(
                                         text = stringResource(R.string.location_permission_rationale_dismiss_button)
