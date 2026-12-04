@@ -1,5 +1,6 @@
 package digital.muench.eric.simpleweather.presentation.features.map.state
 
+import digital.muench.eric.simpleweather.presentation.features.map.MapScreenDefaults
 import org.maplibre.spatialk.geojson.Position
 
 internal fun GeoLocationUiState.toPositionOrNull(): Position? {
@@ -16,9 +17,9 @@ internal fun GeoLocationUiState.toPositionOrNull(): Position? {
 
 internal fun GeoLocationUiState.toZoom(): Double {
     return when (this) {
-        is GeoLocationUiState.Data -> 10.0
+        is GeoLocationUiState.Data -> MapScreenDefaults.MaxZoom
 
         is GeoLocationUiState.PermissionsRequired,
-        is GeoLocationUiState.None -> 2.5
+        is GeoLocationUiState.None -> MapScreenDefaults.DefaultZoom
     }
 }
