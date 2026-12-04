@@ -57,6 +57,8 @@ dependencies {
     implementation(libs.maplibre.compose)
     runtimeOnly(libs.maplibre.compose.vulkan)
 
+    implementation(libs.google.gms.location)
+
 
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

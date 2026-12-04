@@ -1,6 +1,5 @@
 package digital.muench.eric.simpleweather.presentation.features.map
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import digital.muench.eric.simpleweather.domain.common.entities.AppResult
 import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationError
@@ -33,11 +32,14 @@ class MapViewModel(
         MapUiState(
             geoLocationUiState = when (result) {
                 is AppResult.Loading -> GeoLocationUiState.None
-                is AppResult.Error -> when (result.error){
-                    is GeoLocationError.NoPermission -> GeoLocationUiState.PermissionsRequired(
+                is AppResult.Error -> when (result.error) {
+                    is GeoLocationError.Permission.NoPermission -> GeoLocationUiState.PermissionsRequired(
                         denial = result.error.state,
                     )
+
+                    is GeoLocationError.GeoApi -> GeoLocationUiState.None
                 }
+
                 is AppResult.Success -> GeoLocationUiState.Data(
                     location = result.data,
                     isPositionSyncRequired = isPositionSyncRequired,
