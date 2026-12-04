@@ -65,24 +65,6 @@ fun MapScreen(
             center = uiState.geoLocationUiState.toPositionOrNull() ?: Position(0.0, 0.0)
         ),
         content = {
-            /*val trail =
-                rememberGeoJsonSource(
-                    GeoJsonData.Uri("https://maplibre.org/maplibre-gl-js/docs/assets/hike.geojson"),
-                )
-
-            LineLayer(
-                id = "trail-casing",
-                source = trail,
-                color = const(Color.White),
-                width = const(6.dp),
-            )
-            LineLayer(
-                id = "trail",
-                source = trail,
-                color = const(Color.Blue),
-                width = const(4.dp),
-            )*/
-
             val rainViewerSource = rememberRasterTileSource(
                 tiles = listOf(
                     "https://tilecache.rainviewer.com/v2/radar/55b02b4cf5ea/512/{z}/{x}/{y}/2/1_1.png"

@@ -1,7 +1,7 @@
 package digital.muench.eric.simpleweather.presentation.features.map.state
 
-import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocation
-import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationPermissionState
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.GeoLocation
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.GeoLocationPermissionState
 
 sealed interface GeoLocationUiState {
     val isPositionSyncRequired: Boolean

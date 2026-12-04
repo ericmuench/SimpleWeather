@@ -1,12 +1,12 @@
-package digital.muench.eric.simpleweather.data.features.map.datasources.geo
+package digital.muench.eric.simpleweather.data.features.geolocation.datasources.geo
 
 import androidx.annotation.RequiresPermission
 import com.google.android.gms.location.FusedLocationProviderClient
 import digital.muench.eric.simpleweather.domain.common.entities.AppResult
-import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocation
-import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationError
-import digital.muench.eric.simpleweather.domain.features.map.entities.Latitude
-import digital.muench.eric.simpleweather.domain.features.map.entities.Longitude
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.GeoLocation
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.GeoLocationError
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.Latitude
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.Longitude
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay

@@ -1,4 +1,4 @@
-package digital.muench.eric.simpleweather.data.features.map.datasources.geo
+package digital.muench.eric.simpleweather.data.features.geolocation.datasources.geo
 
 import android.content.Context
 import com.google.android.gms.common.ConnectionResult

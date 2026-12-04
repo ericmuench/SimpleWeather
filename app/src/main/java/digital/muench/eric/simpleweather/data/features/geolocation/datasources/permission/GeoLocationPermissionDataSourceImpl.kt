@@ -1,4 +1,4 @@
-package digital.muench.eric.simpleweather.data.features.map.datasources.permission
+package digital.muench.eric.simpleweather.data.features.geolocation.datasources.permission
 
 import android.Manifest
 import android.app.Activity
@@ -12,8 +12,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import digital.muench.eric.simpleweather.data.common.preferences.getDataDistinct
-import digital.muench.eric.simpleweather.data.features.map.datasources.di.GeoLocationDataStore
-import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationPermissionState
+import digital.muench.eric.simpleweather.data.features.geolocation.datasources.di.GeoLocationDataStore
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.GeoLocationPermissionState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow

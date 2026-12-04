@@ -1,6 +1,6 @@
-package digital.muench.eric.simpleweather.domain.features.map.usecases
+package digital.muench.eric.simpleweather.domain.features.geolocation.usecases
 
-import digital.muench.eric.simpleweather.domain.features.map.abstractions.GeoLocationRepository
+import digital.muench.eric.simpleweather.domain.features.geolocation.abstractions.GeoLocationRepository
 import org.koin.core.annotation.Factory
 
 @Factory

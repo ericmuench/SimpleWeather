@@ -1,12 +1,12 @@
-package digital.muench.eric.simpleweather.data.features.map.impls
+package digital.muench.eric.simpleweather.data.features.geolocation.impls
 
-import digital.muench.eric.simpleweather.data.features.map.datasources.geo.GeoLocationDataSource
-import digital.muench.eric.simpleweather.data.features.map.datasources.permission.GeoLocationPermissionDataSource
+import digital.muench.eric.simpleweather.data.features.geolocation.datasources.geo.GeoLocationDataSource
+import digital.muench.eric.simpleweather.data.features.geolocation.datasources.permission.GeoLocationPermissionDataSource
 import digital.muench.eric.simpleweather.domain.common.entities.AppResult
-import digital.muench.eric.simpleweather.domain.features.map.abstractions.GeoLocationRepository
-import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocation
-import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationError
-import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationPermissionState
+import digital.muench.eric.simpleweather.domain.features.geolocation.abstractions.GeoLocationRepository
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.GeoLocation
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.GeoLocationError
+import digital.muench.eric.simpleweather.domain.features.geolocation.entities.GeoLocationPermissionState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged

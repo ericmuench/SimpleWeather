@@ -1,4 +1,4 @@
-package digital.muench.eric.simpleweather.data.features.map.datasources.di
+package digital.muench.eric.simpleweather.data.features.geolocation.datasources.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
