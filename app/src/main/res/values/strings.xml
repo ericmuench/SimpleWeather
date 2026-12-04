@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">SimpleWeather</string>
+    <string name="location_permission_rationale_confirm_button">Request now!</string>
+    <string name="location_permission_rationale_dismiss_button">Not now</string>
+    <string name="location_permission_rationale_title">Please provide Location Permission</string>
+    <string name="location_permission_rationale_description">Location Permission is needed to show your location on the weather map</string>
 </resources>

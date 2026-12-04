@@ -1,11 +1,16 @@
 package digital.muench.eric.simpleweather.presentation.features.map.state
 
 import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocation
+import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationPermissionState
 
 sealed interface GeoLocationUiState {
     val isPositionSyncRequired: Boolean
 
     data object None : GeoLocationUiState {
+        override val isPositionSyncRequired = false
+    }
+
+    data class PermissionsRequired(val denial : GeoLocationPermissionState.Denied) : GeoLocationUiState {
         override val isPositionSyncRequired = false
     }
 

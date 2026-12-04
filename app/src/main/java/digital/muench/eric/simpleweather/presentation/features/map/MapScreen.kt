@@ -83,7 +83,6 @@ private fun GeoLocationSyncEffect(
             )
             onSyncFinished()
         }
-
     }
 }
 
@@ -94,6 +93,7 @@ private fun GeoLocationUiState.toPositionOrNull(): Position? {
             latitude = location.latitude.value,
         )
 
+        is GeoLocationUiState.PermissionsRequired -> null
         is GeoLocationUiState.None -> null
     }
 }
@@ -101,6 +101,8 @@ private fun GeoLocationUiState.toPositionOrNull(): Position? {
 private fun GeoLocationUiState.toZoom(): Double {
     return when (this) {
         is GeoLocationUiState.Data -> 10.0
+
+        is GeoLocationUiState.PermissionsRequired,
         is GeoLocationUiState.None -> 2.5
     }
 }

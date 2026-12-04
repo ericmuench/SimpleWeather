@@ -2,6 +2,8 @@ package digital.muench.eric.simpleweather.presentation.features.map
 
 import androidx.lifecycle.ViewModel
 import digital.muench.eric.simpleweather.domain.common.entities.AppResult
+import digital.muench.eric.simpleweather.domain.features.map.entities.GeoLocationError
+import digital.muench.eric.simpleweather.domain.features.map.usecases.CompleteGeoPermissionRequestUseCase
 import digital.muench.eric.simpleweather.domain.features.map.usecases.GetUserGeoLocationUseCase
 import digital.muench.eric.simpleweather.presentation.common.stateIn
 import digital.muench.eric.simpleweather.presentation.features.map.state.GeoLocationUiState
@@ -16,6 +18,7 @@ import org.koin.core.annotation.KoinViewModel
 @KoinViewModel
 class MapViewModel(
     getGeoLocation: GetUserGeoLocationUseCase,
+    private val completeGeoPermission: CompleteGeoPermissionRequestUseCase,
 ) : ViewModel() {
 
     private val isPositionSyncRequired = MutableStateFlow(true)
@@ -26,8 +29,12 @@ class MapViewModel(
     ) { result, isPositionSyncRequired ->
         MapUiState(
             geoLocationUiState = when (result) {
-                is AppResult.Error -> GeoLocationUiState.None
                 is AppResult.Loading -> GeoLocationUiState.None
+                is AppResult.Error -> when (result.error){
+                    is GeoLocationError.NoPermission -> GeoLocationUiState.PermissionsRequired(
+                        denial = result.error.state,
+                    )
+                }
                 is AppResult.Success -> GeoLocationUiState.Data(
                     location = result.data,
                     isPositionSyncRequired = isPositionSyncRequired,
@@ -43,6 +50,7 @@ class MapViewModel(
     fun onEvent(event: MapUiEvent) {
         when (event) {
             is MapUiEvent.OnGeoLocationSyncFinished -> isPositionSyncRequired.update { false }
+            is MapUiEvent.OnGeoPermissionRequestCompleted -> completeGeoPermission()
         }
     }
 }
