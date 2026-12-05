@@ -2,6 +2,9 @@ package digital.muench.eric.simpleweather.presentation.features.map.state.rainra
 
 import digital.muench.eric.simpleweather.domain.features.rainradar.entities.RainRadarHost
 import digital.muench.eric.simpleweather.domain.features.rainradar.entities.RainRadarPath
+import kotlinx.datetime.format
+import kotlinx.datetime.format.DateTimeComponents
+import kotlinx.datetime.format.char
 import kotlin.time.Instant
 
 sealed interface RainRadarUiState {
@@ -11,8 +14,20 @@ sealed interface RainRadarUiState {
         val timeBasedPaths: List<Pair<Instant, RainRadarPath>>,
         val selectedIndex: Int,
     ) : RainRadarUiState {
+
+        companion object {
+            private val DateTimeFormat = DateTimeComponents.Format {
+                hour()
+                char(':')
+                minute()
+            }
+        }
+
+
         val sliderData = timeBasedPaths.map { it.first }
         val layerData = timeBasedPaths.map { it.second }
-        val selectedPath = timeBasedPaths[selectedIndex].second
+        val sliderTextData = timeBasedPaths[selectedIndex]
+            .first
+            .format(DateTimeFormat)
     }
 }

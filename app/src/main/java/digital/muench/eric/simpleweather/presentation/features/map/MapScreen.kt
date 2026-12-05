@@ -3,6 +3,8 @@ package digital.muench.eric.simpleweather.presentation.features.map
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,6 +13,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -23,12 +26,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.NavBarBackground
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.StatusBarBackground
@@ -138,16 +146,37 @@ fun MapScreen(
                             onClick = { coroutineScope.launch { mapState.animateCameraTo(uiState.geoLocationUiState) } },
                         )
                     },
+                    sliderText = {
+                        AnimatedContent(
+                            targetState = uiState.rainRadarUiState,
+                            contentKey = { it::class },
+                            transitionSpec = SliderTransitionSpec,
+                        ) { targetState ->
+                            when(targetState) {
+                                is RainRadarUiState.Data -> {
+                                    SuggestionChip(
+                                        onClick = {},
+                                        label = {
+                                            Text(text = targetState.sliderTextData)
+                                        },
+                                        colors = SuggestionChipDefaults.suggestionChipColors(
+                                            containerColor = MaterialTheme.colorScheme.background.copy(
+                                                alpha = 0.75f,
+                                            ),
+                                            labelColor = MaterialTheme.colorScheme.onBackground,
+                                        ),
+                                    )
+                                }
+                                is RainRadarUiState.None -> Unit
+                            }
+                        }
+
+                    },
                     slider = {
                         AnimatedContent(
                             targetState = uiState.rainRadarUiState,
                             contentKey = { it::class },
-                            transitionSpec = {
-                                val enter = fadeIn() + slideInVertically()
-                                val exit = fadeOut()
-
-                                enter.togetherWith(exit).using(SizeTransform(clip = false))
-                            }
+                            transitionSpec = SliderTransitionSpec,
                         ) { targetState ->
                             when (targetState) {
                                 is RainRadarUiState.Data -> {
@@ -212,21 +241,37 @@ fun MapScreen(
 private fun MapBottomBar(
     slider: @Composable () -> Unit,
     fab: @Composable () -> Unit,
+    sliderText: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    val space = 16.dp
+
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(space)
             .padding(WindowInsets.safeContent.asPaddingValues()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(space)
     ) {
-        Box(modifier = Modifier.weight(1f)) {
-            slider()
+        sliderText()
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(space),
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                slider()
+            }
+            fab()
         }
-        fab()
     }
+}
+
+private val SliderTransitionSpec:  AnimatedContentTransitionScope<*>.() -> ContentTransform = {
+    val enter = fadeIn() + slideInVertically()
+    val exit = fadeOut()
+
+    enter.togetherWith(exit).using(SizeTransform(clip = false))
 }
 
 
