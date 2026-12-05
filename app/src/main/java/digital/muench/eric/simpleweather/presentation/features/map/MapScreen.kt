@@ -83,20 +83,25 @@ fun MapScreen(
             when (uiState.rainRadarUiState) {
                 is RainRadarUiState.None -> Unit
                 is RainRadarUiState.Data -> {
-                    val rainViewerSource = rememberRasterTileSource(
-                        tiles = listOf(
-                            "${uiState.rainRadarUiState.host}${uiState.rainRadarUiState.selectedPath}/512/{z}/{x}/{y}/2/1_1.png"
-                        ),
-                        tileSize = 512,
-                    ) {
-                        maxZoom = MapScreenDefaults.MaxZoom.toInt()
-                    }
+                    uiState.rainRadarUiState.layerData.forEachIndexed { index, path ->
+                        val rainViewerSource = rememberRasterTileSource(
+                            tiles = listOf(
+                                "${uiState.rainRadarUiState.host}${path}/512/{z}/{x}/{y}/2/1_1.png"
+                            ),
+                            tileSize = 512,
+                        ) {
+                            maxZoom = MapScreenDefaults.MaxZoom.toInt()
+                        }
 
-                    RasterLayer(
-                        id = "rainviewer-layer",
-                        source = rainViewerSource,
-                        opacity = const(MapScreenDefaults.OverlayAlpha),
-                    )
+                        val isSelected = index == uiState.rainRadarUiState.selectedIndex
+                        RasterLayer(
+                            id = "rainviewer-layer-$path",
+                            source = rainViewerSource,
+                            opacity = const(
+                                float = if (isSelected) MapScreenDefaults.OverlayAlpha else 0f,
+                            ),
+                        )
+                    }
                 }
             }
         }
