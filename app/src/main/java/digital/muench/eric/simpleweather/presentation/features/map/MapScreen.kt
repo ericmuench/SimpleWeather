@@ -2,11 +2,20 @@ package digital.muench.eric.simpleweather.presentation.features.map
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.material3.FloatingActionButton
@@ -16,8 +25,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.NavBarBackground
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.StatusBarBackground
 import digital.muench.eric.simpleweather.presentation.common.icons.AppIcons
@@ -73,7 +85,7 @@ fun MapScreen(
                 is RainRadarUiState.Data -> {
                     val rainViewerSource = rememberRasterTileSource(
                         tiles = listOf(
-                            "${uiState.rainRadarUiState.config.host}/v2/radar/55b02b4cf5ea/512/{z}/{x}/{y}/2/1_1.png"
+                            "${uiState.rainRadarUiState.host}${uiState.rainRadarUiState.selectedPath}/512/{z}/{x}/{y}/2/1_1.png"
                         ),
                         tileSize = 512,
                     ) {
@@ -107,44 +119,109 @@ fun MapScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(),
-        floatingActionButton = {
-            MyLocationFloatingActionButton(
-                modifier = Modifier.padding(WindowInsets.safeContent.asPaddingValues()),
-                onClick = { coroutineScope.launch { mapState.animateCameraTo(uiState.geoLocationUiState) } },
-            )
-        },
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
+        MaplibreMap(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            state = mapState,
+            overlay = {
+                MapBottomBar(
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    fab = {
+                        MyLocationFloatingActionButton(
+                            onClick = { coroutineScope.launch { mapState.animateCameraTo(uiState.geoLocationUiState) } },
+                        )
+                    },
+                    slider = {
+                        AnimatedContent(
+                            targetState = uiState.rainRadarUiState,
+                            contentKey = { it::class },
+                            transitionSpec = {
+                                val enter = fadeIn() + slideInVertically()
+                                val exit = fadeOut()
 
-            MaplibreMap(
-                modifier = Modifier.fillMaxSize(),
-                state = mapState,
-                overlay = {
-                    val sliderState = rememberSliderState()
-                    Slider(
-                        state = sliderState,
-                        onValueChange = { sliderState.value = it },
-                    )
-                },
-                cameraConstraints = CameraConstraints { maxZoom = MapScreenDefaults.MaxZoom },
-            )
+                                enter.togetherWith(exit).using(SizeTransform(clip = false))
+                            }
+                        ) { targetState ->
+                            when (targetState) {
+                                is RainRadarUiState.Data -> {
+                                    val sliderState = rememberSliderState(
+                                        value = targetState.selectedIndex.toFloat(),
+                                        steps = (targetState.sliderData.size - 2).coerceAtLeast(0),
+                                        trackRange = 0f..targetState.sliderData.lastIndex.toFloat(),
+                                    )
 
-            StatusBarBackground(systemBarColor)
-            NavBarBackground(systemBarColor)
+                                    LaunchedEffect(targetState.selectedIndex) {
+                                        sliderState.value = targetState.selectedIndex.toFloat()
+                                    }
 
-            if (uiState.showPermissionRationale) {
-                MapLocationPermissionRationale(
-                    geoLocationUiState = uiState.geoLocationUiState,
-                    onDismissRequest = { onEvent(MapUiEvent.OnShowPermissionRationaleChange(false)) },
-                    onRequestPermissions = { permissions ->
-                        permissionLauncher.launch(permissions.toTypedArray())
-                        onEvent(MapUiEvent.OnShowPermissionRationaleChange(false))
-                    }
+                                    Slider(
+                                        modifier = Modifier,
+                                        state = sliderState,
+                                        onValueChange = {
+                                            onEvent(
+                                                MapUiEvent.OnSelectedTimeStampIndexChange(
+                                                    it.toInt()
+                                                )
+                                            )
+                                        },
+                                    )
+                                }
+
+                                is RainRadarUiState.None -> Unit
+                            }
+
+                        }
+
+                    },
                 )
-            }
-        }
-    }
 
+                StatusBarBackground(systemBarColor)
+                NavBarBackground(systemBarColor)
+
+                if (uiState.showPermissionRationale) {
+                    MapLocationPermissionRationale(
+                        geoLocationUiState = uiState.geoLocationUiState,
+                        onDismissRequest = {
+                            onEvent(
+                                MapUiEvent.OnShowPermissionRationaleChange(
+                                    false
+                                )
+                            )
+                        },
+                        onRequestPermissions = { permissions ->
+                            permissionLauncher.launch(permissions.toTypedArray())
+                            onEvent(MapUiEvent.OnShowPermissionRationaleChange(false))
+                        }
+                    )
+                }
+            },
+            cameraConstraints = CameraConstraints { maxZoom = MapScreenDefaults.MaxZoom },
+        )
+    }
+}
+
+
+@Composable
+private fun MapBottomBar(
+    slider: @Composable () -> Unit,
+    fab: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .padding(WindowInsets.safeContent.asPaddingValues()),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(modifier = Modifier.weight(1f)) {
+            slider()
+        }
+        fab()
+    }
 }
 
 

@@ -1,10 +1,17 @@
 package digital.muench.eric.simpleweather.presentation.features.map.state.rainradar
 
-import digital.muench.eric.simpleweather.domain.features.rainradar.entities.RainRadarConfig
+import digital.muench.eric.simpleweather.domain.features.rainradar.entities.RainRadarHost
+import digital.muench.eric.simpleweather.domain.features.rainradar.entities.RainRadarPath
+import kotlin.time.Instant
 
 sealed interface RainRadarUiState {
     data object None : RainRadarUiState
     data class Data(
-        val config: RainRadarConfig,
-    ) : RainRadarUiState
+        val host: RainRadarHost,
+        val timeBasedPaths: List<Pair<Instant, RainRadarPath>>,
+        val selectedIndex: Int,
+    ) : RainRadarUiState {
+        val sliderData = timeBasedPaths.map { it.first }
+        val selectedPath = timeBasedPaths[selectedIndex].second
+    }
 }

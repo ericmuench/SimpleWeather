@@ -9,13 +9,15 @@ import digital.muench.eric.simpleweather.domain.features.geolocation.usecases.Ge
 import digital.muench.eric.simpleweather.domain.features.rainradar.entities.RainRadarConfig
 import digital.muench.eric.simpleweather.domain.features.rainradar.usecases.GetRainRadarConfigUseCase
 import digital.muench.eric.simpleweather.presentation.common.stateIn
-import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.GeoLocationUiState
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiEvent
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiState
+import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.GeoLocationUiState
 import digital.muench.eric.simpleweather.presentation.features.map.state.rainradar.RainRadarUiState
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import org.koin.core.annotation.KoinViewModel
 
@@ -28,18 +30,22 @@ class MapViewModel(
 
     private val isPositionSyncRequired = MutableStateFlow(true)
     private val showPermissionRationale = MutableStateFlow(false)
+    private val selectedTimestampIndex = MutableStateFlow(0)
 
     val state: StateFlow<MapUiState> = combine(
         getGeoLocation(),
         isPositionSyncRequired,
         showPermissionRationale,
-        getRainRadarConfig()
-    ) { geoLocationResult, isPositionSyncRequired, showPermissionRationale, rainRadarConfigResult ->
+        getRainRadarConfig().coerceSelectedTimeStampIndex(),
+        selectedTimestampIndex
+    ) { geoLocationResult, isPositionSyncRequired, showPermissionRationale, rainRadarConfigResult, selectedTSIndex ->
         MapUiState(
             geoLocationUiState = geoLocationResult.toGeoLocationUiState(
                 isPositionSyncRequired = isPositionSyncRequired,
             ),
-            rainRadarUiState = rainRadarConfigResult.toRainRadarUiState(),
+            rainRadarUiState = rainRadarConfigResult.toRainRadarUiState(
+                selectedIndex = selectedTSIndex,
+            ),
             showPermissionRationale = showPermissionRationale,
         )
     }.stateIn(
@@ -55,12 +61,13 @@ class MapViewModel(
             is MapUiEvent.OnGeoLocationSyncFinished -> isPositionSyncRequired.update { false }
             is MapUiEvent.OnGeoPermissionRequestCompleted -> completeGeoPermission()
             is MapUiEvent.OnShowPermissionRationaleChange -> showPermissionRationale.update { event.showRationale }
+            is MapUiEvent.OnSelectedTimeStampIndexChange -> selectedTimestampIndex.update { event.index }
         }
     }
 
     private fun AppResult<*, GeoLocation, GeoLocationError>.toGeoLocationUiState(
         isPositionSyncRequired: Boolean,
-    ) : GeoLocationUiState {
+    ): GeoLocationUiState {
         return when (this) {
             is AppResult.Loading -> GeoLocationUiState.None
             is AppResult.Error -> when (error) {
@@ -77,12 +84,31 @@ class MapViewModel(
             )
         }
     }
-    
-    private fun AppResult<*, RainRadarConfig, *>.toRainRadarUiState() : RainRadarUiState {
-        return when(this) {
+
+    private fun AppResult<*, RainRadarConfig, *>.toRainRadarUiState(
+        selectedIndex: Int,
+    ): RainRadarUiState {
+        return when (this) {
             is AppResult.Error -> RainRadarUiState.None
             is AppResult.Loading -> RainRadarUiState.None
-            is AppResult.Success -> RainRadarUiState.Data(data)
+            is AppResult.Success -> RainRadarUiState.Data(
+                host = data.host,
+                timeBasedPaths = data.timeBasedPaths.toList(),
+                selectedIndex = selectedIndex
+            )
+        }
+    }
+
+    private fun <P, E> Flow<AppResult<P, RainRadarConfig, E>>.coerceSelectedTimeStampIndex(): Flow<AppResult<P, RainRadarConfig, E>> {
+        return onEach { result ->
+            when (result) {
+                is AppResult.Error -> Unit
+                is AppResult.Loading -> Unit
+                is AppResult.Success -> selectedTimestampIndex.update { index ->
+                    val stamps = result.data.timeBasedPaths.keys.toList()
+                    index.coerceIn(stamps.indices)
+                }
+            }
         }
     }
 }
