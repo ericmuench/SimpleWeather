@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -58,6 +59,11 @@ dependencies {
     runtimeOnly(libs.maplibre.compose.vulkan)
 
     implementation(libs.google.gms.location)
+
+    implementation(platform(libs.ktor.bom))
+    implementation(libs.bundles.ktor)
+
+    implementation(libs.kotlin.datetime)
 
 
     testImplementation(libs.junit)

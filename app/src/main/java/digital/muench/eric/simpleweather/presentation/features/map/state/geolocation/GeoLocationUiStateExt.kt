@@ -1,4 +1,4 @@
-package digital.muench.eric.simpleweather.presentation.features.map.state
+package digital.muench.eric.simpleweather.presentation.features.map.state.geolocation
 
 import digital.muench.eric.simpleweather.presentation.features.map.MapScreenDefaults
 import org.maplibre.spatialk.geojson.Position

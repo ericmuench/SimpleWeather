@@ -13,6 +13,8 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -26,8 +28,9 @@ import digital.muench.eric.simpleweather.presentation.features.map.components.ef
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiEvent
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiState
 import digital.muench.eric.simpleweather.presentation.features.map.state.animateCameraTo
-import digital.muench.eric.simpleweather.presentation.features.map.state.toPositionOrNull
-import digital.muench.eric.simpleweather.presentation.features.map.state.toZoom
+import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.toPositionOrNull
+import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.toZoom
+import digital.muench.eric.simpleweather.presentation.features.map.state.rainradar.RainRadarUiState
 import kotlinx.coroutines.launch
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.expressions.dsl.const
@@ -46,12 +49,12 @@ fun MapScreen(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val systemBarColor = MaterialTheme.colorScheme.background.copy(alpha = MapScreenDefaults.OverlayAlpha)
+    val systemBarColor =
+        MaterialTheme.colorScheme.background.copy(alpha = MapScreenDefaults.OverlayAlpha)
     val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) {
-        onEvent(MapUiEvent.OnGeoPermissionRequestCompleted)
-    }
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+        onResult = { onEvent(MapUiEvent.OnGeoPermissionRequestCompleted) },
+    )
 
     val mapState = rememberMapState(
         baseStyle = BaseStyle.Uri(
@@ -65,20 +68,25 @@ fun MapScreen(
             center = uiState.geoLocationUiState.toPositionOrNull() ?: Position(0.0, 0.0)
         ),
         content = {
-            val rainViewerSource = rememberRasterTileSource(
-                tiles = listOf(
-                    "https://tilecache.rainviewer.com/v2/radar/55b02b4cf5ea/512/{z}/{x}/{y}/2/1_1.png"
-                ),
-                tileSize = 512,
-            ) {
-                maxZoom = MapScreenDefaults.MaxZoom.toInt()
-            }
+            when (uiState.rainRadarUiState) {
+                is RainRadarUiState.None -> Unit
+                is RainRadarUiState.Data -> {
+                    val rainViewerSource = rememberRasterTileSource(
+                        tiles = listOf(
+                            "${uiState.rainRadarUiState.config.host}/v2/radar/55b02b4cf5ea/512/{z}/{x}/{y}/2/1_1.png"
+                        ),
+                        tileSize = 512,
+                    ) {
+                        maxZoom = MapScreenDefaults.MaxZoom.toInt()
+                    }
 
-            RasterLayer(
-                id = "rainviewer-layer",
-                source = rainViewerSource,
-                opacity = const(MapScreenDefaults.OverlayAlpha),
-            )
+                    RasterLayer(
+                        id = "rainviewer-layer",
+                        source = rainViewerSource,
+                        opacity = const(MapScreenDefaults.OverlayAlpha),
+                    )
+                }
+            }
         }
     )
 
@@ -111,7 +119,13 @@ fun MapScreen(
             MaplibreMap(
                 modifier = Modifier.fillMaxSize(),
                 state = mapState,
-                overlay = {},
+                overlay = {
+                    val sliderState = rememberSliderState()
+                    Slider(
+                        state = sliderState,
+                        onValueChange = { sliderState.value = it },
+                    )
+                },
                 cameraConstraints = CameraConstraints { maxZoom = MapScreenDefaults.MaxZoom },
             )
 

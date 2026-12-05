@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import digital.muench.eric.simpleweather.presentation.features.map.state.GeoLocationUiState
+import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.GeoLocationUiState
 import digital.muench.eric.simpleweather.presentation.features.map.state.animateCameraTo
 import org.maplibre.compose.map.MapState
 

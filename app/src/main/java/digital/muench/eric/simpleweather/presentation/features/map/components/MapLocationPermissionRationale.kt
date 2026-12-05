@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import digital.muench.eric.simpleweather.R
 import digital.muench.eric.simpleweather.presentation.common.components.permission.PermissionRationaleDialog
-import digital.muench.eric.simpleweather.presentation.features.map.state.GeoLocationUiState
+import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.GeoLocationUiState
 
 @Composable
 fun MapLocationPermissionRationale(

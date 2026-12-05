@@ -7,7 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.app.ActivityCompat
-import digital.muench.eric.simpleweather.presentation.features.map.state.GeoLocationUiState
+import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.GeoLocationUiState
 
 @Composable
 internal fun GeoLocationPermissionEffect(
