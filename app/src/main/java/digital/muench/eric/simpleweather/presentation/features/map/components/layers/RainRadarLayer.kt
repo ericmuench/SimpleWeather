@@ -1,4 +1,4 @@
-package digital.muench.eric.simpleweather.presentation.features.map.components
+package digital.muench.eric.simpleweather.presentation.features.map.components.layers
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key

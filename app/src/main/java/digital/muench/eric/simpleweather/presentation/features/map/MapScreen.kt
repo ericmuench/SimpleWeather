@@ -2,20 +2,13 @@ package digital.muench.eric.simpleweather.presentation.features.map
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,24 +16,24 @@ import digital.muench.eric.simpleweather.presentation.common.components.systemba
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.StatusBarBackground
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapBottomBar
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapLocationPermissionRationale
-import digital.muench.eric.simpleweather.presentation.features.map.components.RainRadarLayer
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationPermissionEffect
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationSyncEffect
+import digital.muench.eric.simpleweather.presentation.features.map.components.layers.MaterialCityNameLayer
+import digital.muench.eric.simpleweather.presentation.features.map.components.layers.RainRadarLayer
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiEvent
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiState
 import digital.muench.eric.simpleweather.presentation.features.map.state.animateCameraTo
 import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.toPositionOrNull
 import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.toZoom
-import digital.muench.eric.simpleweather.presentation.features.map.state.rainradar.RainRadarUiState
 import kotlinx.coroutines.launch
 import org.maplibre.compose.camera.CameraPosition
-import org.maplibre.compose.expressions.dsl.const
 import org.maplibre.compose.interaction.MapInteractions
-import org.maplibre.compose.layers.RasterLayer
+import org.maplibre.compose.layers.Anchor
 import org.maplibre.compose.map.CameraConstraints
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
-import org.maplibre.compose.sources.rememberRasterTileSource
+import org.maplibre.compose.sources.VectorTileSource
+import org.maplibre.compose.sources.getBaseSource
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Position
 
@@ -53,6 +46,7 @@ fun MapScreen(
     val coroutineScope = rememberCoroutineScope()
     val systemBarColor =
         MaterialTheme.colorScheme.background.copy(alpha = MapScreenDefaults.OverlayAlpha)
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { onEvent(MapUiEvent.OnGeoPermissionRequestCompleted) },
@@ -70,7 +64,12 @@ fun MapScreen(
             center = uiState.geoLocationUiState.toPositionOrNull() ?: Position(0.0, 0.0)
         ),
         content = {
-            RainRadarLayer(uiState.rainRadarUiState)
+            Anchor.Below({ it.sourceLayer == "place" }) {
+                RainRadarLayer(uiState.rainRadarUiState)
+            }
+            getBaseSource<VectorTileSource>(id = "openmaptiles")?.let { source ->
+                MaterialCityNameLayer(source = source)
+            }
         }
     )
 
