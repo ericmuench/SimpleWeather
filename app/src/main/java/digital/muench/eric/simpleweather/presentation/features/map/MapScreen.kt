@@ -23,6 +23,7 @@ import digital.muench.eric.simpleweather.presentation.common.components.systemba
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.StatusBarBackground
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapBottomBar
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapLocationPermissionRationale
+import digital.muench.eric.simpleweather.presentation.features.map.components.RainRadarLayer
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationPermissionEffect
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationSyncEffect
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiEvent
@@ -68,30 +69,7 @@ fun MapScreen(
             center = uiState.geoLocationUiState.toPositionOrNull() ?: Position(0.0, 0.0)
         ),
         content = {
-            when (uiState.rainRadarUiState) {
-                is RainRadarUiState.None -> Unit
-                is RainRadarUiState.Data -> {
-                    uiState.rainRadarUiState.layerData.forEachIndexed { index, path ->
-                        val rainViewerSource = rememberRasterTileSource(
-                            tiles = listOf(
-                                "${uiState.rainRadarUiState.host}${path}/512/{z}/{x}/{y}/2/1_1.png"
-                            ),
-                            tileSize = 512,
-                        ) {
-                            maxZoom = MapScreenDefaults.MaxZoom.toInt()
-                        }
-
-                        val isSelected = index == uiState.rainRadarUiState.selectedIndex
-                        RasterLayer(
-                            id = "rainviewer-layer-$path",
-                            source = rainViewerSource,
-                            opacity = const(
-                                float = if (isSelected) MapScreenDefaults.OverlayAlpha else 0f,
-                            ),
-                        )
-                    }
-                }
-            }
+            RainRadarLayer(uiState.rainRadarUiState)
         }
     )
 

@@ -23,9 +23,16 @@ sealed interface RainRadarUiState {
             }
         }
 
-
         val sliderData = timeBasedPaths.map { it.first }
-        val layerData = timeBasedPaths.map { it.second }
+
+        val layerSelectedPath = timeBasedPaths[selectedIndex].second
+        val layerData = timeBasedPaths
+            .subList(
+                fromIndex = selectedIndex.minus(1).coerceAtLeast(0),
+                toIndex = selectedIndex.plus(2).coerceAtMost(timeBasedPaths.size),
+            )
+            .map { it.second }
+
         val sliderTextData = timeBasedPaths[selectedIndex]
             .first
             .format(DateTimeFormat)
