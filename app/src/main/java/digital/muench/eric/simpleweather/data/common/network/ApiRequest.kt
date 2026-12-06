@@ -23,7 +23,7 @@ inline fun <reified Data> apiRequest(
             } else {
                 emit(AppResult.Error(NetworkError.Http(response.status)))
             }
-        } catch (_: IOException) {
+        } catch (_: Exception) {
             emit(AppResult.Error(NetworkError.IO))
         }
     }.distinctUntilChanged()
