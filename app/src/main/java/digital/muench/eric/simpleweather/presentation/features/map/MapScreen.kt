@@ -35,6 +35,7 @@ import digital.muench.eric.simpleweather.presentation.features.map.state.rainrad
 import kotlinx.coroutines.launch
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.layers.RasterLayer
 import org.maplibre.compose.map.CameraConstraints
 import org.maplibre.compose.map.MaplibreMap
@@ -96,6 +97,16 @@ fun MapScreen(
                 .fillMaxSize()
                 .padding(padding),
             state = mapState,
+            interactions = MapInteractions {
+                camera {
+                    rotate {
+                        enabled = false
+                    }
+                }
+            },
+            cameraConstraints = CameraConstraints {
+                maxZoom = MapScreenDefaults.MaxZoom
+            },
             overlay = {
                 MapBottomBar(
                     modifier = Modifier.align(Alignment.BottomCenter),
@@ -122,7 +133,6 @@ fun MapScreen(
                     )
                 }
             },
-            cameraConstraints = CameraConstraints { maxZoom = MapScreenDefaults.MaxZoom },
         )
     }
 }
