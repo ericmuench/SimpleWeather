@@ -7,11 +7,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.app.ActivityCompat
-import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.GeoLocationUiState
+import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.UserGpsLocationUiState
 
 @Composable
 internal fun GeoLocationPermissionEffect(
-    geoLocationUiState: GeoLocationUiState,
+    userGpsLocationUiState: UserGpsLocationUiState,
     onShowRationale: () -> Unit,
     onRequestPermissions: (permissions: List<String>) -> Unit,
 ) {
@@ -19,16 +19,16 @@ internal fun GeoLocationPermissionEffect(
     val onRequestPermissions by rememberUpdatedState(onRequestPermissions)
     val onShowRationale by rememberUpdatedState(onShowRationale)
 
-    LaunchedEffect(geoLocationUiState, activity) {
-        when (geoLocationUiState) {
-            is GeoLocationUiState.Data -> Unit
-            is GeoLocationUiState.None -> Unit
-            is GeoLocationUiState.PermissionsRequired -> when {
-                activity?.shouldShowRationale(geoLocationUiState.denial.allPermissions) == true -> {
+    LaunchedEffect(userGpsLocationUiState, activity) {
+        when (userGpsLocationUiState) {
+            is UserGpsLocationUiState.Data -> Unit
+            is UserGpsLocationUiState.None -> Unit
+            is UserGpsLocationUiState.PermissionsRequired -> when {
+                activity?.shouldShowRationale(userGpsLocationUiState.denial.allPermissions) == true -> {
                     onShowRationale()
                 }
 
-                !geoLocationUiState.denial.hasAskedBefore -> onRequestPermissions(geoLocationUiState.denial.allPermissions)
+                !userGpsLocationUiState.denial.hasAskedBefore -> onRequestPermissions(userGpsLocationUiState.denial.allPermissions)
             }
         }
     }

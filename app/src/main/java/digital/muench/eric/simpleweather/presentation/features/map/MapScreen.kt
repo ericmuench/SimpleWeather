@@ -6,48 +6,39 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.unit.dp
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.NavBarBackground
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.StatusBarBackground
-import digital.muench.eric.simpleweather.presentation.common.icons.AppIcons
-import digital.muench.eric.simpleweather.presentation.common.icons.locationOn
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapBottomBar
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapLocationPermissionRationale
+import digital.muench.eric.simpleweather.presentation.features.map.components.MapPinButton
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationPermissionEffect
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationSyncEffect
 import digital.muench.eric.simpleweather.presentation.features.map.components.layers.MaterialCityNameLayer
 import digital.muench.eric.simpleweather.presentation.features.map.components.layers.RainRadarLayer
+import digital.muench.eric.simpleweather.presentation.features.map.components.layers.UserPinnedLocationBadgeLayer
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiEvent
 import digital.muench.eric.simpleweather.presentation.features.map.state.MapUiState
 import digital.muench.eric.simpleweather.presentation.features.map.state.animateCameraTo
+import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.toGeoLocation
 import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.toPositionOrNull
 import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.toZoom
 import kotlinx.coroutines.launch
 import org.maplibre.compose.camera.CameraPosition
-import org.maplibre.compose.expressions.dsl.const
-import org.maplibre.compose.expressions.dsl.image
+import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.layers.Anchor
-import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.map.CameraConstraints
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
-import org.maplibre.compose.overlay.PointerPinButton
-import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.VectorTileSource
 import org.maplibre.compose.sources.getBaseSource
-import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.style.BaseStyle
-import org.maplibre.spatialk.geojson.Feature
-import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 
 @Composable
@@ -74,8 +65,11 @@ fun MapScreen(
             }
         ),
         initialCameraPosition = CameraPosition(
-            zoom = uiState.geoLocationUiState.toZoom(),
-            center = uiState.geoLocationUiState.toPositionOrNull() ?: Position(0.0, 0.0)
+            zoom = uiState.geoLocationUiState.userGpsLocationState.toZoom(),
+            center = uiState.geoLocationUiState.userGpsLocationState.toPositionOrNull() ?: Position(
+                0.0,
+                0.0
+            )
         ),
         content = {
             Anchor.Below({ it.sourceLayer == "place" }) {
@@ -85,26 +79,9 @@ fun MapScreen(
                 MaterialCityNameLayer(source = source)
             }
 
-            uiState.geoLocationUiState.toPositionOrNull()?.let { position ->
-                val source = rememberGeoJsonSource(
-                    data = GeoJsonData.Features(
-                        geoJson = Feature(geometry = Point(position), properties = null),
-                    )
-                )
-                SymbolLayer(
-                    id = "badge",
-                    source = source,
-                    iconImage = image(
-                        value = rememberVectorPainter(AppIcons.locationOn),
-                        drawAsSdf = true,
-                    ),
-                    iconColor = const(MaterialTheme.colorScheme.error),
-                    iconAllowOverlap = const(true),
-                    iconHaloColor = const(MaterialTheme.colorScheme.background),
-                    iconHaloWidth = const(1.dp),
-                )
-            }
-
+            UserPinnedLocationBadgeLayer(
+                geoLocationUiState = uiState.geoLocationUiState,
+            )
         }
     )
 
@@ -115,7 +92,7 @@ fun MapScreen(
     )
 
     GeoLocationPermissionEffect(
-        geoLocationUiState = uiState.geoLocationUiState,
+        userGpsLocationUiState = uiState.geoLocationUiState.userGpsLocationState,
         onShowRationale = { onEvent(MapUiEvent.OnShowPermissionRationaleChange(true)) },
         onRequestPermissions = { permissions ->
             permissionLauncher.launch(permissions.toTypedArray())
@@ -132,6 +109,18 @@ fun MapScreen(
                 .padding(padding),
             state = mapState,
             interactions = MapInteractions {
+                callbacks {
+                    longClick {
+                        onEvent {
+                            onEvent(
+                                MapUiEvent.OnUserPinnedLocationChange(
+                                    location = it.position?.toGeoLocation(),
+                                )
+                            )
+                            ClickResult.Consume
+                        }
+                    }
+                }
                 camera {
                     rotate {
                         enabled = false
@@ -142,20 +131,18 @@ fun MapScreen(
                 maxZoom = MapScreenDefaults.MaxZoom
             },
             overlay = {
-                uiState.geoLocationUiState.toPositionOrNull()?.let {
-                    PointerPinButton(targetPosition = it) {
-                        Icon(
-                            imageVector = AppIcons.locationOn,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                }
+                MapPinButton(geoLocationUiState = uiState.geoLocationUiState)
 
                 MapBottomBar(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     uiState = uiState,
-                    onFabClick = { coroutineScope.launch { mapState.animateCameraTo(uiState.geoLocationUiState) } },
+                    onFabClick = {
+                        coroutineScope.launch {
+                            mapState.animateCameraTo(
+                                uiState.geoLocationUiState.userGpsLocationState
+                            )
+                        }
+                    },
                     onSelectedSliderStepIndexChange = {
                         onEvent(MapUiEvent.OnSelectedTimeStampIndexChange(it))
                     },
@@ -166,7 +153,7 @@ fun MapScreen(
 
                 if (uiState.showPermissionRationale) {
                     MapLocationPermissionRationale(
-                        geoLocationUiState = uiState.geoLocationUiState,
+                        gpsLocationUiState = uiState.geoLocationUiState.userGpsLocationState,
                         onDismissRequest = {
                             onEvent(MapUiEvent.OnShowPermissionRationaleChange(false))
                         },
