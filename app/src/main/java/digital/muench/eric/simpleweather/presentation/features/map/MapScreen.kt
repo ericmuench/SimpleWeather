@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.unit.dp
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.NavBarBackground
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.StatusBarBackground
 import digital.muench.eric.simpleweather.presentation.common.icons.AppIcons
@@ -38,6 +40,7 @@ import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.map.CameraConstraints
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
+import org.maplibre.compose.overlay.PointerPinButton
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.VectorTileSource
 import org.maplibre.compose.sources.getBaseSource
@@ -97,6 +100,8 @@ fun MapScreen(
                     ),
                     iconColor = const(MaterialTheme.colorScheme.error),
                     iconAllowOverlap = const(true),
+                    iconHaloColor = const(MaterialTheme.colorScheme.background),
+                    iconHaloWidth = const(1.dp),
                 )
             }
 
@@ -137,6 +142,16 @@ fun MapScreen(
                 maxZoom = MapScreenDefaults.MaxZoom
             },
             overlay = {
+                uiState.geoLocationUiState.toPositionOrNull()?.let {
+                    PointerPinButton(targetPosition = it) {
+                        Icon(
+                            imageVector = AppIcons.locationOn,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+
                 MapBottomBar(
                     modifier = Modifier.align(Alignment.BottomCenter),
                     uiState = uiState,
