@@ -12,8 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.NavBarBackground
 import digital.muench.eric.simpleweather.presentation.common.components.systembars.StatusBarBackground
+import digital.muench.eric.simpleweather.presentation.common.icons.AppIcons
+import digital.muench.eric.simpleweather.presentation.common.icons.locationOn
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapBottomBar
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapLocationPermissionRationale
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationPermissionEffect
@@ -27,14 +30,21 @@ import digital.muench.eric.simpleweather.presentation.features.map.state.geoloca
 import digital.muench.eric.simpleweather.presentation.features.map.state.geolocation.toZoom
 import kotlinx.coroutines.launch
 import org.maplibre.compose.camera.CameraPosition
+import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expressions.dsl.image
 import org.maplibre.compose.interaction.MapInteractions
 import org.maplibre.compose.layers.Anchor
+import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.map.CameraConstraints
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
+import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.VectorTileSource
 import org.maplibre.compose.sources.getBaseSource
+import org.maplibre.compose.sources.rememberGeoJsonSource
 import org.maplibre.compose.style.BaseStyle
+import org.maplibre.spatialk.geojson.Feature
+import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 
 @Composable
@@ -44,8 +54,9 @@ fun MapScreen(
     modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val systemBarColor =
-        MaterialTheme.colorScheme.background.copy(alpha = MapScreenDefaults.OverlayAlpha)
+    val systemBarColor = MaterialTheme.colorScheme.background.copy(
+        alpha = MapScreenDefaults.OverlayAlpha,
+    )
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
@@ -70,6 +81,25 @@ fun MapScreen(
             getBaseSource<VectorTileSource>(id = "openmaptiles")?.let { source ->
                 MaterialCityNameLayer(source = source)
             }
+
+            uiState.geoLocationUiState.toPositionOrNull()?.let { position ->
+                val source = rememberGeoJsonSource(
+                    data = GeoJsonData.Features(
+                        geoJson = Feature(geometry = Point(position), properties = null),
+                    )
+                )
+                SymbolLayer(
+                    id = "badge",
+                    source = source,
+                    iconImage = image(
+                        value = rememberVectorPainter(AppIcons.locationOn),
+                        drawAsSdf = true,
+                    ),
+                    iconColor = const(MaterialTheme.colorScheme.error),
+                    iconAllowOverlap = const(true),
+                )
+            }
+
         }
     )
 
