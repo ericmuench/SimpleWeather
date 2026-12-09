@@ -4,10 +4,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -17,6 +20,7 @@ import digital.muench.eric.simpleweather.presentation.common.components.systemba
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapBottomBar
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapLocationPermissionRationale
 import digital.muench.eric.simpleweather.presentation.features.map.components.MapPinButton
+import digital.muench.eric.simpleweather.presentation.features.map.components.MapWeatherDetails
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationPermissionEffect
 import digital.muench.eric.simpleweather.presentation.features.map.components.effects.GeoLocationSyncEffect
 import digital.muench.eric.simpleweather.presentation.features.map.components.layers.MaterialCityNameLayer
@@ -41,6 +45,7 @@ import org.maplibre.compose.sources.getBaseSource
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Position
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     uiState: MapUiState,
@@ -99,9 +104,18 @@ fun MapScreen(
         }
     )
 
-    Scaffold(
+    BottomSheetScaffold(
         modifier = modifier,
-        contentWindowInsets = WindowInsets(),
+        sheetContent = {
+            MapWeatherDetails(
+                location = uiState.geoLocationUiState.userPinnedLocation,
+                modifier = Modifier
+                    .padding(
+                        WindowInsets.navigationBars.asPaddingValues()
+                    )
+            )
+        },
+        sheetSwipeEnabled = false,
     ) { padding ->
         MaplibreMap(
             modifier = Modifier
@@ -147,6 +161,14 @@ fun MapScreen(
                         onEvent(MapUiEvent.OnSelectedTimeStampIndexChange(it))
                     },
                 )
+
+                /*if(uiState.geoLocationUiState.userPinnedLocation != null) {
+                    ModalBottomSheet(
+                        onDismissRequest = { onEvent(MapUiEvent.OnUserPinnedLocationChange(null)) },
+                    ) {
+                        Text(text = uiState.geoLocationUiState.userPinnedLocation.toString())
+                    }
+                }*/
 
                 StatusBarBackground(systemBarColor)
                 NavBarBackground(systemBarColor)

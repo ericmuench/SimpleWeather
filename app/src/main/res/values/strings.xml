@@ -4,4 +4,5 @@
     <string name="permission_rationale_dismiss_button">Not now</string>
     <string name="location_permission_rationale_title">Please provide Location Permission</string>
     <string name="location_permission_rationale_description">Location Permission is needed to show your location on the weather map</string>
+    <string name="headline_weather_details_at">Weather details for %1$s, %2$s</string>
 </resources>
